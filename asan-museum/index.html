@@ -1,0 +1,1551 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>우리고장 AI 미술관 - 아산의 아름다운 명소를 탐험하고, 작품을 만들어요.</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Pretendard & Noto Sans KR 폰트 -->
+  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+  <!-- Font Awesome 아이콘 -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Pretendard', '-apple-system', 'BlinkMacSystemFont', 'system-ui', 'Roboto', 'sans-serif'],
+          },
+          colors: {
+            asan: {
+              bg: '#FAF7F0',
+              card: '#FFFFFF',
+              warm: '#FFF3DF',
+              orange: '#E86A24',
+              orangeHover: '#D15815',
+              gold: '#F59E0B',
+              brown: '#3E2C1C',
+              muted: '#7A6855',
+              border: '#EADFCF',
+              green: '#2E7D5B',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #FAF7F0;
+      color: #3E2C1C;
+      word-break: keep-all;
+    }
+    /* 지도 핀 애니메이션 */
+    @keyframes pulsePin {
+      0%, 100% { transform: translate(-50%, -50%) scale(1); }
+      50% { transform: translate(-50%, -50%) scale(1.08); }
+    }
+    .map-pin-active {
+      animation: pulsePin 1.8s infinite ease-in-out;
+      z-index: 20;
+    }
+    /* 캐릭터 둥실둥실 애니메이션 */
+    @keyframes floatChar {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-4px); }
+    }
+    .char-float {
+      animation: floatChar 3s ease-in-out infinite;
+    }
+    /* 커스텀 스크롤바 */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #FAF7F0;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #D6C5AE;
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- 상단 네비게이션 헤더 -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-asan-border shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-2">
+      <!-- 로고 & 타이틀 (한복 소녀 캐릭터 아바타 적용) -->
+      <div class="flex items-center gap-2.5 cursor-pointer" onclick="switchTab('explore')">
+        <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-rose-100 to-amber-100 border border-rose-200 flex items-center justify-center overflow-hidden shadow-xs shrink-0" id="header-avatar-box">
+          <img data-char="clap" src="../assets/images/hanbok-girl/char-clap.png" alt="도슨트 캐릭터" class="w-full h-full object-contain p-0.5"
+               onerror="this.style.display='none'; this.nextElementSibling.style.display='block';" />
+          <!-- 이미지 로드 전 기본 SVG 아바타 -->
+          <svg viewBox="0 0 100 100" class="w-9 h-9 hidden">
+            <path d="M22 36 Q50 10 78 36 L74 52 L26 52 Z" fill="#9F2B48" stroke="#3E2C1C" stroke-width="3"/>
+            <path d="M24 44 C16 65, 22 86, 32 90 L68 90 C78 86, 84 65, 76 44 Z" fill="#3A2820"/>
+            <circle cx="50" cy="54" r="24" fill="#FFE6D5" stroke="#3E2C1C" stroke-width="3"/>
+            <path d="M27 50 Q38 30 52 44 Q62 32 73 50 Q66 30 50 30 Q34 30 27 50 Z" fill="#3A2820"/>
+            <circle cx="41" cy="55" r="3.2" fill="#2A1A14"/><circle cx="42" cy="54" r="1" fill="#FFF"/>
+            <circle cx="59" cy="55" r="3.2" fill="#2A1A14"/><circle cx="60" cy="54" r="1" fill="#FFF"/>
+            <ellipse cx="35" cy="61" rx="3.5" ry="2" fill="#F87171" opacity="0.55"/>
+            <ellipse cx="65" cy="61" rx="3.5" ry="2" fill="#F87171" opacity="0.55"/>
+            <path d="M44 63 Q50 71 56 63 Z" fill="#E11D48"/>
+            <path d="M32 78 L68 78 L73 96 L27 96 Z" fill="#FFFBEB" stroke="#3E2C1C" stroke-width="3"/>
+            <path d="M42 78 L50 86 L58 78" fill="none" stroke="#9F2B48" stroke-width="3.5"/>
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-1.5">
+            <h1 class="font-extrabold text-base sm:text-lg tracking-tight text-asan-brown">우리고장 AI 미술관</h1>
+            <span class="hidden sm:inline-block text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">충남 아산</span>
+          </div>
+          <p class="text-[11px] text-asan-muted hidden sm:block">아산의 아름다운 명소를 탐험하고, 작품을 만들어요.</p>
+        </div>
+      </div>
+
+      <!-- 4단계 수업 흐름 탭 -->
+      <nav class="flex items-center bg-asan-bg p-1 rounded-2xl border border-asan-border overflow-x-auto max-w-full">
+        <button onclick="switchTab('explore')" id="tab-explore" class="nav-btn active-nav flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition whitespace-nowrap bg-asan-orange text-white shadow-sm">
+          <span class="w-4 h-4 rounded-full bg-white/20 text-[10px] flex items-center justify-center">1</span>
+          <span>아산 탐험</span>
+        </button>
+        <button onclick="switchTab('order')" id="tab-order" class="nav-btn flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold text-asan-muted hover:text-asan-brown transition whitespace-nowrap">
+          <span class="w-4 h-4 rounded-full bg-asan-border text-asan-brown text-[10px] flex items-center justify-center">2</span>
+          <span>주문서 설계</span>
+        </button>
+        <button onclick="switchTab('refine')" id="tab-refine" class="nav-btn flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold text-asan-muted hover:text-asan-brown transition whitespace-nowrap">
+          <span class="w-4 h-4 rounded-full bg-asan-border text-asan-brown text-[10px] flex items-center justify-center">3</span>
+          <span>고치는 말</span>
+        </button>
+        <button onclick="switchTab('gallery')" id="tab-gallery" class="nav-btn flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold text-asan-muted hover:text-asan-brown transition whitespace-nowrap">
+          <span class="w-4 h-4 rounded-full bg-asan-border text-asan-brown text-[10px] flex items-center justify-center">4</span>
+          <span>작품 설명판</span>
+        </button>
+      </nav>
+
+      <!-- 우측 유틸 버튼 (패들렛 & 선생님 설정) -->
+      <div class="flex items-center gap-1.5">
+        <button onclick="openPadlet()" class="hidden md:flex items-center gap-1.5 px-3 py-2 rounded-xl bg-asan-brown text-white text-xs font-bold hover:bg-black transition shadow-sm">
+          <i class="fa-solid fa-landmark"></i>
+          <span>우리 반 미술관</span>
+        </button>
+        <button onclick="toggleTeacherModal()" title="선생님 설정 (패들렛 주소 연결)" class="w-9 h-9 rounded-xl border border-asan-border bg-white text-asan-muted hover:text-asan-orange hover:border-asan-orange flex items-center justify-center transition">
+          <i class="fa-solid fa-gear"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 메인 콘텐츠 컨테이너 -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6">
+
+    <!-- ========================================================= -->
+    <!-- [STEP 1] 아산 핫플 탐험 지도 & 체크포인트 3가지              -->
+    <!-- ========================================================= -->
+    <section id="section-explore" class="space-y-6">
+      <!-- 상단 히어로 배너 (확성기 든 한복 소녀 안내 캐릭터 & 지도 스티커 통합) -->
+      <div class="bg-white rounded-3xl border border-asan-border p-5 sm:p-7 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-5 relative overflow-hidden">
+        <div class="flex flex-col sm:flex-row items-start sm:items-center gap-4 sm:gap-5">
+          <!-- 확성기 든 한복 소녀 도슨트 캐릭터 -->
+          <div class="w-24 h-24 sm:w-28 sm:h-28 rounded-3xl bg-gradient-to-b from-amber-50 to-orange-50 border-2 border-amber-200/80 flex items-center justify-center shrink-0 shadow-xs char-float overflow-hidden" id="mascot-explore-box">
+            <img data-char="megaphone" src="../assets/images/hanbok-girl/char-megaphone.png" alt="안내 캐릭터" class="w-full h-full object-contain p-1"
+                 onerror="this.style.display='none'; this.nextElementSibling.style.display='block';" />
+            <svg viewBox="0 0 120 120" class="w-24 h-24 hidden">
+              <path d="M92 22 L102 14 M96 30 L108 28 M90 16 L94 8" stroke="#F59E0B" stroke-width="3" stroke-linecap="round"/>
+              <path d="M24 38 Q54 10 84 38 L78 58 L28 58 Z" fill="#9F2B48" stroke="#3E2C1C" stroke-width="3"/>
+              <path d="M24 46 C14 72, 20 96, 32 102 L76 102 C88 96, 92 72, 82 46 Z" fill="#3A2820"/>
+              <circle cx="53" cy="58" r="25" fill="#FFE6D5" stroke="#3E2C1C" stroke-width="3"/>
+              <path d="M29 53 Q42 32 55 47 Q66 34 77 53 Q69 32 53 32 Q37 32 29 53 Z" fill="#3A2820"/>
+              <circle cx="44" cy="59" r="3.5" fill="#2A1A14"/><circle cx="45" cy="58" r="1.2" fill="#FFF"/>
+              <circle cx="62" cy="59" r="3.5" fill="#2A1A14"/><circle cx="63" cy="58" r="1.2" fill="#FFF"/>
+              <ellipse cx="37" cy="65" rx="4" ry="2.2" fill="#F87171" opacity="0.5"/>
+              <ellipse cx="69" cy="65" rx="4" ry="2.2" fill="#F87171" opacity="0.5"/>
+              <path d="M47 68 Q53 77 59 68 Z" fill="#E11D48"/>
+              <path d="M34 83 L72 83 L78 104 L28 104 Z" fill="#FFFBEB" stroke="#3E2C1C" stroke-width="3"/>
+              <path d="M44 83 L53 92 L62 83" fill="none" stroke="#9F2B48" stroke-width="3.5"/>
+              <path d="M28 104 L78 104 L82 115 L24 115 Z" fill="#1E3A8A"/>
+              <g transform="translate(76, 54) rotate(-12)">
+                <polygon points="0,12 24,2 24,28 0,18" fill="#FBBF24" stroke="#3E2C1C" stroke-width="2.5" stroke-linejoin="round"/>
+                <rect x="6" y="18" width="5" height="10" rx="2" fill="#D97706" stroke="#3E2C1C" stroke-width="2"/>
+              </g>
+            </svg>
+          </div>
+
+          <div class="space-y-2">
+            <div class="inline-flex items-center gap-1.5 text-xs font-bold text-asan-orange bg-orange-50 px-3 py-1 rounded-full border border-orange-100">
+              <img data-char="map" src="../assets/images/hanbok-girl/sticker-map.png" alt="지도 스티커" class="w-4 h-4 object-contain"
+                   onerror="this.style.display='none'; this.nextElementSibling.style.display='block';" />
+              <svg viewBox="0 0 24 24" class="w-4 h-4 hidden"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2V6z" fill="#A7F3D0" stroke="#065F46" stroke-width="1.8"/><circle cx="15" cy="9" r="3" fill="#EF4444"/></svg>
+              <span>아산 핫플 탐험 및 실시간 정보 탐색</span>
+            </div>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-asan-brown leading-tight">
+              아산의 아름다운 명소를 탐험하고,<br class="hidden sm:inline" /> 나만의 멋진 작품을 만들어요.
+            </h2>
+            <p class="text-sm text-asan-muted leading-relaxed">
+              지도에서 아산의 자랑거리를 누르고 <strong>탐험 체크포인트 3가지</strong>를 확인해 보세요. 마음에 드는 장소를 골라 바로 AI 작품 주문서를 만들 수 있어요!
+            </p>
+          </div>
+        </div>
+
+        <!-- 아산시 전체 실시간 탐험 포털 박스 -->
+        <div class="bg-asan-bg rounded-2xl border border-asan-border p-4 lg:w-80 shrink-0 space-y-2.5">
+          <p class="text-xs font-bold text-asan-muted flex items-center gap-1.5">
+            <i class="fa-solid fa-magnifying-glass-location text-asan-orange"></i> 아산시 실시간 탐험 연결
+          </p>
+          <div class="grid grid-cols-2 gap-2">
+            <a href="https://search.naver.com/search.naver?query=충남+아산+가볼만한곳" target="_blank" rel="noopener noreferrer"
+               class="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-white border border-emerald-200 text-emerald-700 font-bold text-xs hover:bg-emerald-50 transition shadow-xs">
+              <span class="font-black text-emerald-600">N</span> 네이버 검색 <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
+            </a>
+            <a href="https://www.google.com/maps/search/충청남도+아산시+명소" target="_blank" rel="noopener noreferrer"
+               class="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-white border border-rose-200 text-rose-700 font-bold text-xs hover:bg-rose-50 transition shadow-xs">
+              <i class="fa-solid fa-location-dot text-rose-500"></i> 구글 지도 <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
+            </a>
+          </div>
+          <button onclick="switchTab('order')" class="w-full py-2.5 px-3 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs flex items-center justify-center gap-1.5 transition shadow-xs">
+            <i class="fa-solid fa-wand-magic-sparkles"></i> 바로 AI 작품 주문서 만들기 →
+          </button>
+        </div>
+      </div>
+
+      <!-- 카테고리 필터 & 검색 바 (PPT 5쪽 분류 반영) -->
+      <div class="bg-white rounded-2xl border border-asan-border p-3.5 shadow-xs flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+        <div class="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0" id="category-filters">
+          <button onclick="filterCategory('all')" data-cat="all" class="cat-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-asan-brown text-white transition whitespace-nowrap">전체 (11)</button>
+          <button onclick="filterCategory('자연·명소')" data-cat="자연·명소" class="cat-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-asan-bg text-asan-muted hover:text-asan-brown transition whitespace-nowrap">🌳 자연·명소</button>
+          <button onclick="filterCategory('역사·문화유산')" data-cat="역사·문화유산" class="cat-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-asan-bg text-asan-muted hover:text-asan-brown transition whitespace-nowrap">🏯 역사·문화유산</button>
+          <button onclick="filterCategory('먹거리·특산물')" data-cat="먹거리·특산물" class="cat-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-asan-bg text-asan-muted hover:text-asan-brown transition whitespace-nowrap">🍐 먹거리·특산물</button>
+          <button onclick="filterCategory('축제')" data-cat="축제" class="cat-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-asan-bg text-asan-muted hover:text-asan-brown transition whitespace-nowrap">🎉 축제</button>
+        </div>
+        <div class="relative sm:w-64">
+          <i class="fa-solid fa-search absolute left-3.5 top-1/2 -translate-y-1/2 text-asan-muted text-xs"></i>
+          <input type="text" id="place-search" oninput="renderPlaceButtons()" placeholder="명소 이름이나 키워드 (예: 은행나무)"
+                 class="w-full pl-9 pr-3 py-2 rounded-xl bg-asan-bg border border-asan-border text-xs focus:outline-none focus:border-asan-orange" />
+        </div>
+      </div>
+
+      <!-- 메인 2단 그리드: 좌측(아산 탐험 지도) + 우측(선택 장소 상세 & 체크포인트 3가지) -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+        <!-- 좌측: 아산 핫플 탐험 지도 (7칸) -->
+        <div class="lg:col-span-7 bg-white rounded-3xl border border-asan-border p-5 shadow-sm space-y-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <h3 class="font-extrabold text-lg text-asan-brown">아산 핫플 탐험 지도</h3>
+              <p class="text-xs text-asan-muted">지도 위 핀을 누르면 오른쪽에 체크포인트 3가지가 열려요.</p>
+            </div>
+            <span class="text-xs font-bold text-asan-orange bg-orange-50 px-2.5 py-1 rounded-lg">충청남도 아산시</span>
+          </div>
+
+          <!-- 일러스트 SVG 아산 지도 영역 -->
+          <div class="relative w-full aspect-[4/3] rounded-2xl overflow-hidden border border-asan-border bg-[#E4F1F8] select-none" id="asan-map-container">
+            <svg viewBox="0 0 800 600" class="w-full h-full">
+              <rect width="800" height="600" fill="#E3F0F7" />
+              <path d="M 30 90 Q 60 80 90 90 T 150 90" fill="none" stroke="#9ECAE1" stroke-width="3" stroke-linecap="round" />
+              <path d="M 50 130 Q 80 120 110 130 T 170 130" fill="none" stroke="#9ECAE1" stroke-width="3" stroke-linecap="round" />
+              <text x="65" y="70" fill="#4A89B0" font-size="16" font-weight="800" opacity="0.8">아산만 · 서해 연결</text>
+
+              <path d="M 190 95
+                       C 260 65, 380 75, 480 105
+                       C 570 130, 670 185, 710 270
+                       C 745 345, 705 445, 620 495
+                       C 520 550, 390 560, 290 520
+                       C 200 485, 130 410, 120 315
+                       C 110 220, 130 125, 190 95 Z"
+                    fill="#EFE9D5" stroke="#D5C8A9" stroke-width="5" />
+
+              <path d="M 695 270 C 580 285, 450 265, 330 250 C 240 240, 175 190, 135 160"
+                    fill="none" stroke="#9AD0EC" stroke-width="14" stroke-linecap="round" opacity="0.85" />
+              <text x="415" y="242" fill="#3B82A6" font-size="13" font-weight="700" transform="rotate(-6 415 242)">곡교천 물줄기</text>
+
+              <g transform="translate(275, 150)">
+                <polygon points="0,35 25,0 50,35" fill="#7FB069" />
+                <polygon points="22,35 45,8 68,35" fill="#639A52" />
+              </g>
+
+              <g transform="translate(470, 465)">
+                <polygon points="0,35 28,0 56,35" fill="#7FB069" />
+                <polygon points="30,35 55,10 80,35" fill="#639A52" />
+              </g>
+
+              <ellipse cx="365" cy="365" rx="34" ry="22" fill="#8CC9E8" stroke="#6BB3D6" stroke-width="2" />
+            </svg>
+
+            <div id="map-pins-layer" class="absolute inset-0"></div>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2" id="place-chip-grid"></div>
+        </div>
+
+        <!-- 우측: 선택된 장소 상세 & 탐험 노트(체크포인트 3가지) (5칸) -->
+        <div class="lg:col-span-5 bg-white rounded-3xl border border-asan-border overflow-hidden shadow-sm sticky top-20">
+          <div id="detail-banner" class="relative h-52 sm:h-56 p-5 flex flex-col justify-end text-white transition-all duration-300 bg-gradient-to-br from-amber-500 to-orange-600">
+            <div id="detail-svg-art" class="absolute inset-0 opacity-90 pointer-events-none"></div>
+            <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-black/25 to-transparent"></div>
+
+            <div class="relative z-10 space-y-1">
+              <div class="flex items-center gap-2">
+                <span id="detail-category" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-white/25 backdrop-blur-xs">자연·명소</span>
+                <span id="detail-location" class="text-xs text-white/90 font-medium">아산시 염치읍</span>
+              </div>
+              <h3 id="detail-title" class="text-2xl sm:text-3xl font-extrabold tracking-tight">곡교천 은행나무길</h3>
+            </div>
+          </div>
+
+          <div class="p-5 sm:p-6 space-y-5">
+            <p id="detail-desc" class="text-sm text-asan-brown leading-relaxed font-medium">
+              곡교천을 따라 키 큰 은행나무가 양쪽으로 길게 늘어서 황금빛 터널을 이루는 아산의 대표 명소예요.
+            </p>
+
+            <div class="grid grid-cols-2 gap-2.5">
+              <a id="detail-naver-link" href="#" target="_blank" rel="noopener noreferrer"
+                 class="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-emerald-50/70 border border-emerald-200 text-emerald-700 font-bold text-xs hover:bg-emerald-100 transition">
+                <span class="font-black text-emerald-600">N</span> 네이버에서 실시간 검색 <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
+              </a>
+              <a id="detail-google-link" href="#" target="_blank" rel="noopener noreferrer"
+                 class="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-rose-50/70 border border-rose-200 text-rose-700 font-bold text-xs hover:bg-rose-100 transition">
+                <i class="fa-solid fa-location-dot text-rose-500"></i> 구글 지도 보기 <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
+              </a>
+            </div>
+
+            <div class="space-y-2.5">
+              <div class="flex items-center justify-between">
+                <h4 class="text-xs font-extrabold text-asan-green flex items-center gap-1.5">
+                  <i class="fa-solid fa-clipboard-check"></i> 탐험 노트 · 꼭 알아둘 체크포인트 3가지
+                </h4>
+                <span class="text-[11px] text-asan-muted">주문서에 자동 반영돼요!</span>
+              </div>
+
+              <div id="detail-checkpoints" class="space-y-2"></div>
+            </div>
+
+            <div class="pt-1 space-y-2">
+              <button onclick="startOrderWithCurrentPlace()"
+                      class="w-full py-3.5 px-4 rounded-2xl bg-asan-orange hover:bg-asan-orangeHover text-white font-extrabold text-sm sm:text-base shadow-md hover:shadow-lg transition flex items-center justify-center gap-2">
+                <i class="fa-solid fa-paintbrush"></i>
+                <span>이 장소로 AI 작품 주문서 만들기 →</span>
+              </button>
+              <button onclick="addSecondPlaceFromExplore()"
+                      class="w-full py-2.5 px-4 rounded-xl bg-asan-bg hover:bg-amber-100/60 border border-asan-border text-asan-brown font-bold text-xs transition flex items-center justify-center gap-1.5">
+                <i class="fa-solid fa-plus-circle text-asan-orange"></i>
+                <span>다른 장소 1곳 더 합쳐서 그리기 (최대 2곳)</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- [STEP 2] AI 작품 주문서 설계하기 (PPT 4~9쪽 완벽 구현)      -->
+    <!-- ========================================================= -->
+    <section id="section-order" class="hidden space-y-6">
+      <div class="bg-white rounded-3xl border border-asan-border p-5 shadow-sm">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="flex items-center gap-3.5">
+            <div class="w-16 h-16 rounded-2xl bg-amber-50 border border-amber-200 flex items-center justify-center shrink-0 overflow-hidden">
+              <img data-char="idea" src="../assets/images/hanbok-girl/char-idea.png" alt="아이디어 캐릭터" class="w-full h-full object-contain p-0.5"
+                   onerror="this.style.display='none'; this.nextElementSibling.style.display='block';" />
+              <svg viewBox="0 0 100 100" class="w-13 h-13 hidden">
+                <circle cx="80" cy="24" r="10" fill="#FDE047" stroke="#D97706" stroke-width="2"/>
+                <path d="M77 34 L83 34 L82 39 L78 39 Z" fill="#94A3B8"/>
+                <path d="M20 34 Q46 10 72 34 L68 50 L24 50 Z" fill="#9F2B48" stroke="#3E2C1C" stroke-width="2.5"/>
+                <path d="M22 42 C14 64, 20 84, 30 88 L62 88 C72 84, 76 64, 68 42 Z" fill="#3A2820"/>
+                <circle cx="46" cy="52" r="22" fill="#FFE6D5" stroke="#3E2C1C" stroke-width="2.5"/>
+                <path d="M25 48 Q36 30 48 43 Q58 32 67 48 Q60 30 46 30 Q32 30 25 48 Z" fill="#3A2820"/>
+                <circle cx="38" cy="53" r="3" fill="#2A1A14"/><circle cx="54" cy="53" r="3" fill="#2A1A14"/>
+                <path d="M41 61 Q46 68 51 61 Z" fill="#E11D48"/>
+                <path d="M30 74 L62 74 L66 92 L26 92 Z" fill="#FFFBEB" stroke="#3E2C1C" stroke-width="2.5"/>
+              </svg>
+            </div>
+            <div>
+              <h2 class="font-extrabold text-lg text-asan-brown">작품 주문서 설계하기</h2>
+              <p class="text-xs text-asan-muted">하나씩 고를 때마다 AI 화가에게 보낼 주문서가 자동으로 써져요!</p>
+            </div>
+          </div>
+          <button onclick="toggleSecretTip()" class="px-3.5 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-900 font-bold text-xs flex items-center gap-1.5 self-start sm:self-auto transition">
+            <i class="fa-solid fa-lightbulb text-amber-500"></i>
+            <span id="secret-tip-btn-text">주문서 잘 쓰는 비법 보기</span>
+          </button>
+        </div>
+
+        <div id="secret-tip-box" class="hidden mt-4 pt-4 border-t border-asan-border grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <div class="bg-asan-bg p-3 rounded-2xl border border-asan-border">
+            <span class="text-[11px] font-extrabold text-asan-orange">비법 1. 고장 이름</span>
+            <p class="text-xs text-asan-muted mt-1 line-through">“우리 동네”</p>
+            <p class="text-xs font-bold text-asan-brown mt-0.5">→ “충청남도 아산시” (시·군까지!)</p>
+          </div>
+          <div class="bg-asan-bg p-3 rounded-2xl border border-asan-border">
+            <span class="text-[11px] font-extrabold text-asan-orange">비법 2. 생김새 설명</span>
+            <p class="text-xs text-asan-muted mt-1 line-through">“외암민속마을”</p>
+            <p class="text-xs font-bold text-asan-brown mt-0.5">→ “초가집과 돌담길 옛 마을”</p>
+          </div>
+          <div class="bg-asan-bg p-3 rounded-2xl border border-asan-border">
+            <span class="text-[11px] font-extrabold text-asan-orange">비법 3. 계절·때·이야기</span>
+            <p class="text-xs text-asan-muted mt-1 line-through">“예쁜 풍경”</p>
+            <p class="text-xs font-bold text-asan-brown mt-0.5">→ “가을, 노을 지는 저녁”</p>
+          </div>
+          <div class="bg-asan-bg p-3 rounded-2xl border border-asan-border">
+            <span class="text-[11px] font-extrabold text-asan-orange">비법 4. 화풍 콕 집기</span>
+            <p class="text-xs text-asan-muted mt-1 line-through">“멋있게 그려줘”</p>
+            <p class="text-xs font-bold text-asan-brown mt-0.5">→ “고흐처럼 소용돌이 붓 터치”</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <div class="lg:col-span-7 space-y-5">
+          <div class="bg-white rounded-3xl border border-asan-border p-5 shadow-xs space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="font-extrabold text-base text-asan-brown flex items-center gap-2">
+                <span class="w-6 h-6 rounded-full bg-asan-orange text-white text-xs flex items-center justify-center">1</span>
+                그릴 곳 고르기 <span class="text-xs font-normal text-asan-muted">(최대 2곳까지 합쳐 그리기 가능)</span>
+              </h3>
+              <span id="selected-places-count" class="text-xs font-bold text-asan-orange bg-orange-50 px-2.5 py-1 rounded-full">1 / 2곳 선택됨</span>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2" id="order-place-selector"></div>
+
+            <div class="bg-asan-bg rounded-2xl p-3.5 border border-asan-border space-y-2">
+              <p class="text-xs font-bold text-asan-brown flex items-center gap-1.5">
+                <i class="fa-solid fa-eye text-asan-orange"></i> AI에게 알려줄 생김새 단서 (체크포인트 자동 연결)
+              </p>
+              <div id="order-checkpoint-toggles" class="space-y-1.5"></div>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-3xl border border-asan-border p-5 shadow-xs space-y-4">
+            <h3 class="font-extrabold text-base text-asan-brown flex items-center gap-2">
+              <span class="w-6 h-6 rounded-full bg-asan-orange text-white text-xs flex items-center justify-center">2</span>
+              계절과 때 고르기
+            </h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-bold text-asan-muted mb-2">계절 하나 고르기</label>
+                <div class="grid grid-cols-4 gap-1.5" id="season-options"></div>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-asan-muted mb-2">시간(때) 하나 고르기</label>
+                <div class="grid grid-cols-2 gap-1.5" id="time-options"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-3xl border border-asan-border p-5 shadow-xs space-y-3">
+            <h3 class="font-extrabold text-base text-asan-brown flex items-center gap-2">
+              <span class="w-6 h-6 rounded-full bg-asan-orange text-white text-xs flex items-center justify-center">3</span>
+              그림 속 장면 이야기
+            </h3>
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2" id="story-options"></div>
+            <input type="text" id="custom-story-input" oninput="updateOrderPrompt()" placeholder="직접 이야기를 쓰고 싶다면 여기에 적어보세요 (선택)"
+                   class="w-full px-3.5 py-2.5 rounded-xl bg-asan-bg border border-asan-border text-xs focus:outline-none focus:border-asan-orange" />
+          </div>
+
+          <div class="bg-white rounded-3xl border border-asan-border p-5 shadow-xs space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="font-extrabold text-base text-asan-brown flex items-center gap-2">
+                <span class="w-6 h-6 rounded-full bg-asan-orange text-white text-xs flex items-center justify-center">4</span>
+                화풍 고르기 (누구처럼, 어떤 재료로 그릴까요?)
+              </h3>
+              <span class="text-[11px] font-bold text-asan-muted">12가지 화풍</span>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2" id="style-options"></div>
+          </div>
+
+          <div class="bg-white rounded-3xl border border-asan-border p-5 shadow-xs space-y-4">
+            <h3 class="font-extrabold text-base text-asan-brown flex items-center gap-2">
+              <span class="w-6 h-6 rounded-full bg-asan-orange text-white text-xs flex items-center justify-center">5</span>
+              분위기 · 그림 모양
+            </h3>
+
+            <div class="space-y-2">
+              <label class="block text-xs font-bold text-asan-muted">분위기 하나 고르기</label>
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2" id="mood-options"></div>
+            </div>
+
+            <div class="space-y-2">
+              <label class="block text-xs font-bold text-asan-muted">그림 모양 고르기</label>
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2" id="format-options"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 우측: 완성된 작품 주문서 미리보기 & 복사 (5칸) -->
+        <div class="lg:col-span-5 bg-white rounded-3xl border-2 border-asan-orange/40 p-5 sm:p-6 shadow-md sticky top-20 space-y-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <span class="text-[11px] font-extrabold text-asan-orange uppercase tracking-wider">자동 완성 주문서</span>
+              <h3 class="font-extrabold text-lg text-asan-brown">AI 화가에게 보낼 주문서</h3>
+            </div>
+            <div class="w-12 h-12 rounded-2xl bg-amber-50 border border-amber-200 flex items-center justify-center shrink-0 overflow-hidden">
+              <img data-char="palette" src="../assets/images/hanbok-girl/sticker-palette.png" alt="팔레트 스티커" class="w-full h-full object-contain p-1"
+                   onerror="this.style.display='none'; this.nextElementSibling.style.display='block';" />
+              <svg viewBox="0 0 64 64" class="w-10 h-10 hidden">
+                <path d="M32 10 C16 10, 8 22, 10 36 C12 48, 24 54, 36 52 C42 51, 44 45, 40 41 C37 38, 40 34, 45 34 C52 34, 56 26, 52 18 C48 12, 40 10, 32 10 Z" fill="#DEB887" stroke="#5C3A21" stroke-width="2.5"/>
+                <circle cx="22" cy="22" r="4" fill="#FACC15"/>
+                <circle cx="34" cy="18" r="4" fill="#3B82F6"/>
+                <circle cx="44" cy="24" r="4" fill="#EF4444"/>
+                <circle cx="20" cy="34" r="4" fill="#22C55E"/>
+                <circle cx="28" cy="43" r="4" fill="#A855F7"/>
+                <path d="M42 46 L56 16" stroke="#78350F" stroke-width="4" stroke-linecap="round"/>
+                <path d="M54 19 L59 10 C61 13, 60 18, 56 20 Z" fill="#EC4899"/>
+              </svg>
+            </div>
+          </div>
+
+          <div class="relative">
+            <textarea id="generated-prompt" rows="14" readonly
+                      class="w-full p-4 rounded-2xl bg-asan-bg border border-asan-border text-xs sm:text-sm text-asan-brown font-medium leading-relaxed focus:outline-none resize-none"></textarea>
+          </div>
+
+          <div class="bg-amber-50 rounded-xl p-3 border border-amber-200/80 text-[11px] text-amber-900 space-y-1">
+            <p class="font-bold flex items-center gap-1"><i class="fa-solid fa-shield-halved text-amber-600"></i> 안전한 AI 미술관 약속이 자동 포함되었어요!</p>
+            <p class="text-amber-800/90">• 글씨 넣지 않기 • 실제 얼굴/캐릭터/상표 따라 하지 않기 • 아산 명소 특징 살리기</p>
+          </div>
+
+          <div class="space-y-2.5 pt-1">
+            <button onclick="copyPrompt()"
+                    class="w-full py-3.5 px-4 rounded-2xl bg-asan-orange hover:bg-asan-orangeHover text-white font-extrabold text-sm sm:text-base shadow-md transition flex items-center justify-center gap-2">
+              <i class="fa-solid fa-copy"></i>
+              <span>주문서 복사하기</span>
+            </button>
+
+            <div class="grid grid-cols-2 gap-2">
+              <a href="https://gemini.google.com" target="_blank" rel="noopener noreferrer"
+                 class="py-3 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs flex items-center justify-center gap-1.5 transition shadow-xs">
+                <i class="fa-solid fa-sparkles"></i> 제미나이(Gemini) 열기
+              </a>
+              <button onclick="switchTab('refine')"
+                      class="py-3 px-3 rounded-xl bg-asan-bg hover:bg-amber-100/70 border border-asan-border text-asan-brown font-bold text-xs flex items-center justify-center gap-1.5 transition">
+                <span>다음: 고치는 말 →</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- [STEP 3] 고치는 말로 다듬기 (PPT 11쪽 완벽 구현)             -->
+    <!-- ========================================================= -->
+    <section id="section-refine" class="hidden space-y-6">
+      <div class="bg-white rounded-3xl border border-asan-border p-6 shadow-sm space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div class="space-y-1">
+            <span class="inline-block text-xs font-bold text-asan-orange bg-orange-50 px-3 py-1 rounded-full">비법 6 · 대화로 다듬기</span>
+            <h2 class="text-2xl font-extrabold text-asan-brown">처음 그림은 연습이에요! 고치는 말로 다듬어요</h2>
+            <p class="text-sm text-asan-muted">
+              새 대화창을 열지 말고, <strong>방금 그림을 그린 제미나이 대화창 아래에</strong> 고칠 점을 한 가지씩 이어서 보내세요.
+            </p>
+          </div>
+          <div class="flex items-center gap-2.5 bg-asan-bg px-4 py-2.5 rounded-2xl border border-asan-border self-start shrink-0">
+            <img data-char="tablet" src="../assets/images/hanbok-girl/char-tablet.png" alt="태블릿 그림 캐릭터" class="w-14 h-14 object-contain"
+                 onerror="this.style.display='none'; this.nextElementSibling.style.display='block';" />
+            <svg viewBox="0 0 80 80" class="w-12 h-12 hidden">
+              <path d="M16 28 Q38 8 60 28 L56 42 L20 42 Z" fill="#9F2B48" stroke="#3E2C1C" stroke-width="2"/>
+              <circle cx="38" cy="44" r="18" fill="#FFE6D5" stroke="#3E2C1C" stroke-width="2"/>
+              <path d="M21 40 Q30 25 40 36 Q48 27 55 40 Q49 25 38 25 Q27 25 21 40 Z" fill="#3A2820"/>
+              <circle cx="32" cy="45" r="2.5" fill="#2A1A14"/><circle cx="44" cy="45" r="2.5" fill="#2A1A14"/>
+              <path d="M34 51 Q38 57 42 51 Z" fill="#E11D48"/>
+              <rect x="48" y="42" width="22" height="28" rx="3" fill="#334155" stroke="#0F172A" stroke-width="2"/>
+              <rect x="51" y="45" width="16" height="22" fill="#BAE6FD"/>
+              <path d="M51 60 Q59 54 67 60 L67 67 L51 67 Z" fill="#4ADE80"/>
+            </svg>
+            <div class="text-xs">
+              <p class="font-extrabold text-asan-brown">한 번에 한 가지씩!</p>
+              <p class="text-[11px] text-asan-muted">차근차근 다듬어 보세요</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2" id="refine-cards-grid"></div>
+
+        <div class="bg-asan-bg rounded-2xl border border-asan-border p-5 mt-4 space-y-3">
+          <h3 class="font-extrabold text-sm text-asan-brown flex items-center gap-1.5">
+            <i class="fa-solid fa-pen-to-square text-asan-orange"></i> 직접 고치는 말 만들어 복사하기
+          </h3>
+          <div class="flex flex-col sm:flex-row gap-2">
+            <input type="text" id="custom-refine-input" placeholder="예: 돌담길 옆에 노란 은행잎이 바닥에 더 많이 떨어져 있게 고쳐 줘."
+                   class="flex-1 px-4 py-3 rounded-xl bg-white border border-asan-border text-xs sm:text-sm focus:outline-none focus:border-asan-orange" />
+            <button onclick="copyCustomRefine()"
+                    class="px-5 py-3 rounded-xl bg-asan-brown hover:bg-black text-white font-bold text-xs sm:text-sm transition shrink-0 flex items-center justify-center gap-1.5">
+              <i class="fa-solid fa-copy"></i> 고치는 말 복사
+            </button>
+          </div>
+        </div>
+
+        <div class="flex justify-end pt-2">
+          <button onclick="switchTab('gallery')" class="px-6 py-3 rounded-2xl bg-asan-orange hover:bg-asan-orangeHover text-white font-extrabold text-sm shadow-sm transition">
+            그림 완성! 다음: 작품 설명판 만들기 →
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- [STEP 4] 작품 설명판 완성 & 패들렛 전시 (PPT 10, 12, 13쪽)   -->
+    <!-- ========================================================= -->
+    <section id="section-gallery" class="hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+        <div class="lg:col-span-6 bg-white rounded-3xl border border-asan-border p-5 sm:p-6 shadow-sm space-y-4">
+          <div class="flex items-center justify-between gap-3">
+            <div>
+              <span class="inline-block text-xs font-bold text-asan-green bg-emerald-50 px-3 py-1 rounded-full">마지막 단계 · 미술관 전시</span>
+              <h2 class="text-xl sm:text-2xl font-extrabold text-asan-brown mt-1">내 말로 쓰는 작품 설명판</h2>
+            </div>
+            <div class="w-16 h-16 rounded-2xl bg-amber-50 border border-amber-200 flex items-center justify-center shrink-0 overflow-hidden">
+              <img data-char="frame" src="../assets/images/hanbok-girl/char-frame.png" alt="액자 캐릭터" class="w-full h-full object-contain p-0.5"
+                   onerror="this.style.display='none'; this.nextElementSibling.style.display='block';" />
+              <svg viewBox="0 0 90 90" class="w-14 h-14 hidden">
+                <rect x="14" y="14" width="62" height="62" rx="6" fill="none" stroke="#D97706" stroke-width="6"/>
+                <rect x="17" y="17" width="56" height="56" rx="4" fill="none" stroke="#FBBF24" stroke-width="2"/>
+                <path d="M24 30 Q45 14 66 30 L62 42 L28 42 Z" fill="#9F2B48"/>
+                <circle cx="45" cy="48" r="16" fill="#FFE6D5"/>
+                <path d="M30 44 Q38 32 46 41 Q53 33 60 44 Q55 31 45 31 Q35 31 30 44 Z" fill="#3A2820"/>
+                <circle cx="39" cy="48" r="2.5" fill="#2A1A14"/><circle cx="51" cy="48" r="2.5" fill="#2A1A14"/>
+                <path d="M41 54 Q45 60 49 54 Z" fill="#E11D48"/>
+              </svg>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-bold text-asan-brown mb-1">작품 제목</label>
+              <input type="text" id="art-title-input" oninput="updatePlacard()" placeholder="예: 황금빛 곡교천의 가을 산책"
+                     class="w-full px-3.5 py-2.5 rounded-xl bg-asan-bg border border-asan-border text-xs sm:text-sm focus:outline-none focus:border-asan-orange" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-asan-brown mb-1">작가 (학교 · 이름)</label>
+              <input type="text" id="art-author-input" oninput="updatePlacard()" placeholder="예: 아산초 4학년 김아산"
+                     class="w-full px-3.5 py-2.5 rounded-xl bg-asan-bg border border-asan-border text-xs sm:text-sm focus:outline-none focus:border-asan-orange" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-asan-brown mb-1">
+              1. 담은 우리 고장의 자랑 (내 말로 고쳐 쓰기)
+            </label>
+            <textarea id="art-pride-input" rows="2" oninput="updatePlacard()"
+                      placeholder="예: 가을 노을이 질 때 가족과 함께 걷기 좋은 아산의 자랑 곡교천 은행나무길을 모네 화풍으로 표현했습니다."
+                      class="w-full px-3.5 py-2.5 rounded-xl bg-asan-bg border border-asan-border text-xs sm:text-sm focus:outline-none focus:border-asan-orange"></textarea>
+          </div>
+
+          <div class="bg-amber-50/70 rounded-2xl p-3.5 border border-amber-200 space-y-1.5">
+            <label class="block text-xs font-extrabold text-amber-900">
+              2. 사실 약속 · AI가 상상해서 실제와 다르게 그린 부분은?
+            </label>
+            <p class="text-[11px] text-amber-800">실제 아산의 모습과 다르게 AI가 상상으로 그려 넣은 부분을 찾아 적어보세요!</p>
+            <input type="text" id="art-fiction-input" oninput="updatePlacard()"
+                   placeholder="예: 실제보다 다리가 더 크게 그려졌고, 강물 위에 작은 배가 떠 있는 것은 AI의 상상입니다."
+                   class="w-full px-3.5 py-2 rounded-xl bg-white border border-amber-200 text-xs focus:outline-none focus:border-asan-orange" />
+          </div>
+
+          <div class="bg-asan-bg rounded-2xl p-3.5 border border-asan-border space-y-2">
+            <p class="text-xs font-extrabold text-asan-brown">✅ 패들렛 전시 전 스스로 점검</p>
+            <label class="flex items-center gap-2 text-xs text-asan-brown cursor-pointer">
+              <input type="checkbox" class="accent-asan-orange w-4 h-4 rounded" />
+              <span>그릴 곳(아산 명소)의 특징이 그림에 잘 보이나요?</span>
+            </label>
+            <label class="flex items-center gap-2 text-xs text-asan-brown cursor-pointer">
+              <input type="checkbox" class="accent-asan-orange w-4 h-4 rounded" />
+              <span>설명을 내 말로 썼고, AI가 만든 그림임을 표시했나요?</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="lg:col-span-6 bg-white rounded-3xl border-2 border-asan-brown/20 p-5 sm:p-6 shadow-md space-y-4">
+          <div class="flex items-center justify-between border-b border-asan-border pb-3">
+            <div class="flex items-center gap-2.5">
+              <div class="w-10 h-10 rounded-xl bg-amber-50 border border-amber-300 flex items-center justify-center shrink-0">
+                <svg viewBox="0 0 48 48" class="w-8 h-8">
+                  <rect x="6" y="6" width="36" height="36" rx="3" fill="#BAE6FD" stroke="#D97706" stroke-width="5"/>
+                  <path d="M9 32 Q20 24 28 30 T39 28 L39 39 L9 39 Z" fill="#22C55E"/>
+                  <circle cx="18" cy="18" r="3.5" fill="#FDE047"/>
+                </svg>
+              </div>
+              <div>
+                <h3 class="font-extrabold text-base text-asan-brown">미술관 작품 설명판 미리보기</h3>
+                <p class="text-[11px] text-asan-muted">아래 내용을 복사해 패들렛 글 내용에 붙여넣으세요.</p>
+              </div>
+            </div>
+            <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-stone-100 text-stone-700">AI 활용 작품</span>
+          </div>
+
+          <textarea id="generated-placard" rows="11" readonly
+                    class="w-full p-4 rounded-2xl bg-[#FAF8F5] border border-stone-300 text-xs sm:text-sm text-asan-brown font-medium leading-relaxed focus:outline-none resize-none"></textarea>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+            <button onclick="copyPlacard()"
+                    class="py-3.5 px-4 rounded-2xl bg-asan-orange hover:bg-asan-orangeHover text-white font-extrabold text-sm shadow-md transition flex items-center justify-center gap-2">
+              <i class="fa-solid fa-copy"></i> 작품 설명판 복사하기
+            </button>
+            <button onclick="openPadlet()"
+                    class="py-3.5 px-4 rounded-2xl bg-asan-brown hover:bg-black text-white font-extrabold text-sm shadow-md transition flex items-center justify-center gap-2">
+              <i class="fa-solid fa-landmark"></i> 우리 반 패들렛 미술관 가기
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- 푸터 -->
+  <footer class="border-t border-asan-border bg-white/70 py-4 mt-10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-asan-muted">
+      <p>우리고장 AI 미술관 · 충청남도 아산시 명소 탐험 및 AI 창작 수업</p>
+      <p>안전한 AI 활용 약속: 개인정보 보호 · 저작권 존중 · 사실과 상상 구분하기</p>
+    </div>
+  </footer>
+
+  <!-- 선생님용 패들렛 & 깃허브 이미지 경로 설정 모달 -->
+  <div id="teacher-modal" class="fixed inset-0 z-50 hidden bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-6 border border-asan-border shadow-xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="font-extrabold text-lg text-asan-brown flex items-center gap-2">
+          <i class="fa-solid fa-chalkboard-user text-asan-orange"></i> 선생님 수업 & 깃허브 이미지 설정
+        </h3>
+        <button onclick="toggleTeacherModal()" class="text-asan-muted hover:text-asan-brown">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+      <div class="space-y-1.5">
+        <label class="block text-xs font-bold text-asan-brown">1. 우리 반 패들렛(Padlet) URL</label>
+        <input type="url" id="padlet-url-input" placeholder="https://padlet.com/..."
+               class="w-full px-3.5 py-2.5 rounded-xl bg-asan-bg border border-asan-border text-xs focus:outline-none focus:border-asan-orange" />
+      </div>
+      <div class="space-y-1.5 pt-1 border-t border-asan-border">
+        <label class="block text-xs font-bold text-asan-brown">2. 깃허브(GitHub) 캐릭터 이미지 폴더 주소</label>
+        <p class="text-[11px] text-asan-muted leading-relaxed">
+          기본 경로 <code class="bg-asan-bg px-1 rounded">../assets/images/hanbok-girl</code>에 아래 파일명으로 올리면 실제 캐릭터가 바로 표시됩니다.
+        </p>
+        <input type="text" id="github-img-base-input" placeholder="../assets/images/hanbok-girl"
+               class="w-full px-3.5 py-2.5 rounded-xl bg-asan-bg border border-asan-border text-xs focus:outline-none focus:border-asan-orange" />
+        <div class="bg-asan-bg p-2.5 rounded-xl text-[11px] text-asan-muted grid grid-cols-2 gap-1">
+          <span>• <strong class="text-asan-brown">char-clap.png</strong> (박수/헤더)</span>
+          <span>• <strong class="text-asan-brown">char-megaphone.png</strong> (확성기/1단계)</span>
+          <span>• <strong class="text-asan-brown">char-idea.png</strong> (전구/2단계)</span>
+          <span>• <strong class="text-asan-brown">char-tablet.png</strong> (태블릿/3단계)</span>
+          <span>• <strong class="text-asan-brown">char-frame.png</strong> (액자/4단계)</span>
+          <span>• <strong class="text-asan-brown">sticker-map.png / sticker-palette.png</strong></span>
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button onclick="toggleTeacherModal()" class="px-4 py-2 rounded-xl border border-asan-border text-xs font-bold text-asan-muted">닫기</button>
+        <button onclick="saveTeacherSettings()" class="px-4 py-2 rounded-xl bg-asan-orange text-white text-xs font-bold hover:bg-asan-orangeHover">저장하기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 하단 토스트 알림창 -->
+  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300">
+    <div class="bg-asan-brown text-white px-5 py-3 rounded-2xl shadow-lg text-xs sm:text-sm font-bold flex items-center gap-2">
+      <i class="fa-solid fa-circle-check text-amber-400"></i>
+      <span id="toast-message">복사되었습니다!</span>
+    </div>
+  </div>
+
+  <script>
+    /* =========================================================================
+       1. 아산 명소 11선 데이터 (피나클랜드 제외, PPT 명소 + 지중해마을 포함)
+       ========================================================================= */
+    const ASAN_PLACES = [
+      {
+        id: 'gokgyocheon',
+        name: '곡교천 은행나무길',
+        category: '자연·명소',
+        location: '아산시 염치읍',
+        x: 45, y: 42,
+        gradient: 'from-amber-500 to-orange-600',
+        summary: '곡교천을 따라 키 큰 은행나무가 양쪽으로 길게 늘어서 황금빛 터널을 이루는 아산의 대표 명소예요.',
+        visualDesc: '강을 따라 키 큰 은행나무가 양쪽으로 길게 늘어서 노란 터널을 이룬 길',
+        checkpoints: [
+          '강물 옆으로 수백 그루의 은행나무가 나란히 서서 황금빛 터널을 만들어요.',
+          '가을이면 바닥에 노란 은행잎 융단이 깔리고 옆에는 곡교천 강물이 흘러요.',
+          '산책길과 나무 울타리, 가로등이 어우러져 걷기 좋은 아름다운 길이에요.'
+        ],
+        artType: 'ginkgo'
+      },
+      {
+        id: 'hyeonchungsa',
+        name: '현충사',
+        category: '역사·문화유산',
+        location: '아산시 염치읍',
+        x: 53, y: 36,
+        gradient: 'from-emerald-700 to-teal-800',
+        summary: '충무공 이순신 장군의 나라 사랑 정신을 기리기 위해 세운 사당으로, 소나무 숲과 연못이 아름다워요.',
+        visualDesc: '푸른 소나무 숲에 둘러싸인 전통 한옥 사당과 정문, 연못이 있는 현충사',
+        checkpoints: [
+          '웅장한 홍살문과 정문을 지나면 기품 있는 전통 기와집 사당이 자리하고 있어요.',
+          '사당 주변에는 오래된 소나무와 단풍나무가 울창한 숲을 이루고 있어요.',
+          '이순신 장군이 어린 시절 활쏘기를 연습하던 옛집과 연못(정려)도 볼 수 있어요.'
+        ],
+        artType: 'palace'
+      },
+      {
+        id: 'oeam',
+        name: '외암민속마을',
+        category: '역사·문화유산',
+        location: '아산시 송악면',
+        x: 56, y: 74,
+        gradient: 'from-stone-600 to-amber-800',
+        summary: '초가집과 기와집 사이로 낮은 돌담길이 굽이굽이 이어져 조선 시대로 시간 여행을 떠난 듯한 옛 마을이에요.',
+        visualDesc: '초가집과 기와집 사이로 낮은 돌담길이 굽이굽이 이어진 옛 마을',
+        checkpoints: [
+          '초가집과 기와집이 어우러져 수백 년 전 조선 시대 모습을 그대로 간직하고 있어요.',
+          '집과 집 사이로 둥근 돌을 쌓아 만든 낮은 돌담길이 굽이굽이 길게 이어져요.',
+          '마을 어귀에는 커다란 나무 장승과 물레방아, 맑은 개울물이 흐르고 있어요.'
+        ],
+        artType: 'village'
+      },
+      {
+        id: 'sinjeongho',
+        name: '신정호수공원',
+        category: '자연·명소',
+        location: '아산시 방축동',
+        x: 45, y: 61,
+        gradient: 'from-sky-500 to-blue-700',
+        summary: '넓고 잔잔한 호수 주변으로 나무 데크 산책길과 연꽃 단지, 예쁜 카페들이 어우러진 휴식 공간이에요.',
+        visualDesc: '넓고 잔잔한 호수 둘레로 나무 데크 산책로와 푸른 산이 비치는 신정호수공원',
+        checkpoints: [
+          '넓은 호수 물결 위로 주변 산과 하늘이 거울처럼 비쳐 평화로워요.',
+          '물 위를 걷는 듯한 나무 데크 산책길과 조각 공원이 호수를 둘러싸고 있어요.',
+          '여름에는 커다란 연꽃이 피어나고 저녁에는 호수 위로 붉은 노을이 물들어요.'
+        ],
+        artType: 'lake'
+      },
+      {
+        id: 'onyang',
+        name: '온양온천',
+        category: '자연·명소',
+        location: '아산시 온천동',
+        x: 51, y: 51,
+        gradient: 'from-rose-500 to-orange-600',
+        summary: '우리나라에서 가장 오래된 역사를 가진 온천으로, 옛 임금님들도 찾아와 휴식을 취했던 따뜻한 물의 고장이에요.',
+        visualDesc: '따뜻한 온천 김이 모락모락 피어오르는 전통 온천장과 온양행궁 터 풍경',
+        checkpoints: [
+          '따뜻한 온천수에서 하얀 물안개(김)가 모락모락 피어오르는 포근한 풍경이에요.',
+          '세종대왕과 조선 임금님들이 머물렀던 온양행궁의 전통 건축미가 느껴져요.',
+          '온천역 앞 족욕 체험장과 전통시장이 가까이 있어 활기가 넘쳐요.'
+        ],
+        artType: 'hotspring'
+      },
+      {
+        id: 'gongseri',
+        name: '공세리성당',
+        category: '역사·문화유산',
+        location: '아산시 인주면',
+        x: 24, y: 27,
+        gradient: 'from-red-700 to-rose-900',
+        summary: '푸른 언덕 위 커다란 보호수 나무들 사이에 붉은 벽돌로 지어진 우리나라에서 가장 아름다운 성당 중 하나예요.',
+        visualDesc: '푸른 언덕 위 수백 년 된 큰 나무들 사이에 우뚝 선 붉은 벽돌 고딕 양식 성당',
+        checkpoints: [
+          '붉은 벽돌과 회색 벽돌이 조화를 이룬 뾰족한 탑 모양의 고딕 양식 성당이에요.',
+          '성당을 둘러싼 수백 년 된 거대한 느티나무들이 초록빛 그늘을 만들어 줘요.',
+          '언덕 위에서 아산만 들판과 바다가 내려다보여 한 폭의 그림 같아요.'
+        ],
+        artType: 'church'
+      },
+      {
+        id: 'mediterranean',
+        name: '지중해마을',
+        category: '자연·명소',
+        location: '아산시 탕정면',
+        x: 68, y: 44,
+        gradient: 'from-blue-500 to-cyan-600',
+        summary: '하얀 벽과 파란 둥근 지붕이 어우러져 마치 그리스 산토리니 바닷가 마을에 온 것처럼 이국적인 거리예요.',
+        visualDesc: '하얀 벽과 파란 둥근 지붕 건물들이 아기자기하게 모인 지중해풍 마을 거리',
+        checkpoints: [
+          '눈부시게 하얀 건물 벽과 파란 돔 지붕이 맑은 하늘과 멋지게 어울려요.',
+          '아기자기한 골목길마다 예쁜 상점과 테라스, 꽃화분들이 놓여 있어요.',
+          '마치 외국 휴양지 마을을 산책하는 것처럼 밝고 경쾌한 분위기예요.'
+        ],
+        artType: 'santorini'
+      },
+      {
+        id: 'yeonginsan',
+        name: '영인산 자연휴양림',
+        category: '자연·명소',
+        location: '아산시 영인면',
+        x: 37, y: 26,
+        gradient: 'from-green-600 to-emerald-800',
+        summary: '울창한 숲길과 하늘을 걷는 스카이어드벤처, 정상에서 서해 바다까지 한눈에 내려다보이는 명산이에요.',
+        visualDesc: '울창한 푸른 숲과 나무 전망대, 서해 바다가 멀리 보이는 영인산 정상 풍경',
+        checkpoints: [
+          '푸른 나무들이 빽빽하게 들어선 숲속 산책길과 나무 전망대가 있어요.',
+          '산 정상에 오르면 아산의 넓은 들판과 반짝이는 서해 바다가 한눈에 보여요.',
+          '봄에는 진달래와 벚꽃, 가을에는 알록달록 단풍으로 산 전체가 물들어요.'
+        ],
+        artType: 'mountain'
+      },
+      {
+        id: 'maengssi',
+        name: '맹씨행단',
+        category: '역사·문화유산',
+        location: '아산시 배방읍',
+        x: 64, y: 58,
+        gradient: 'from-amber-700 to-yellow-800',
+        summary: '청백리 맹사성 정승이 살던 우리나라에서 가장 오래된 살림집 중 하나로, 커다란 은행나무 두 그루가 지켜요.',
+        visualDesc: '단정한 옛 기와집 앞마당에 수백 년 된 커다란 은행나무 두 그루가 서 있는 풍경',
+        checkpoints: [
+          '고려 말과 조선 초의 건축 양식을 간직한 단정하고 소박한 옛 기와집이에요.',
+          '집 앞마당에 맹사성 선생이 직접 심었다고 전해지는 커다란 은행나무 두 그루가 있어요.',
+          '조용한 산자락 아래 자리 잡아 선비의 청렴하고 고요한 분위기가 느껴져요.'
+        ],
+        artType: 'palace'
+      },
+      {
+        id: 'asanfood',
+        name: '아산 배 & 황금들판 쌀',
+        category: '먹거리·특산물',
+        location: '아산시 둔포·음봉·인주',
+        x: 52, y: 19,
+        gradient: 'from-yellow-500 to-amber-600',
+        summary: '아산의 맑은 물과 햇살을 받고 자란 아삭하고 달콤한 아산 배와 황금빛 벼가 익어가는 풍요로운 들판이에요.',
+        visualDesc: '황금빛 벼가 물결치는 넓은 들판과 주렁주렁 열린 탐스러운 배나무 과수원',
+        checkpoints: [
+          '넓은 아산 평야에 황금빛 벼 이삭이 바람에 물결치며 풍년을 알려요.',
+          '과수원 나뭇가지마다 크고 탐스러운 황금빛 아산 배가 주렁주렁 열려 있어요.',
+          '농부들이 기쁜 마음으로 수확을 하며 정을 나누는 따뜻하고 풍요로운 모습이에요.'
+        ],
+        artType: 'harvest'
+      },
+      {
+        id: 'yisunsinfestival',
+        name: '성웅 이순신 축제',
+        category: '축제',
+        location: '아산시 온양온천역·곡교천 일원',
+        x: 59, y: 47,
+        gradient: 'from-indigo-600 to-blue-800',
+        summary: '이순신 장군의 승리를 기념하며 갑옷을 입은 장군 행렬과 웅장한 거북선, 신나는 축제가 펼쳐지는 아산 대표 축제예요.',
+        visualDesc: '갑옷을 입은 이순신 장군 퍼레이드 행렬과 웅장한 거북선 모형, 깃발이 휘날리는 축제 거리',
+        checkpoints: [
+          '멋진 갑옷을 입은 이순신 장군과 수군 병사들이 깃발을 들고 행진해요.',
+          '용머리를 한 웅장한 거북선 모형과 전통 악기 연주가 거리를 가득 채워요.',
+          '밤하늘을 수놓는 화려한 불꽃놀이와 함께 모두가 웃으며 즐기는 축제예요.'
+        ],
+        artType: 'festival'
+      }
+    ];
+
+    /* =========================================================================
+       2. 주문서 옵션 데이터 (PPT 6~9쪽 완벽 반영)
+       ========================================================================= */
+    const SEASONS = ['봄', '여름', '가을', '겨울'];
+    const TIMES = ['해 뜨는 맑은 아침', '햇살 가득한 낮', '노을 지는 저녁', '별빛 반짝이는 밤'];
+    const STORIES = [
+      '가족이 함께 나들이하는 모습',
+      '친구들과 즐겁게 산책하는 모습',
+      '수백 년 전 조선 시대 옛날 모습',
+      '축제를 즐기며 웃고 있는 사람들',
+      '풍경만 고요하게 담긴 모습'
+    ];
+    const STYLES = [
+      { name: '한국 전통 민화', desc: '한지 바탕, 오방색, 부드러운 먹선' },
+      { name: '김홍도 풍속화', desc: '조선 시대 옛 그림의 정겨운 붓선과 담백한 채색' },
+      { name: '수묵 담채화', desc: '먹의 농담과 은은한 물감 번짐이 어우러진 동양화' },
+      { name: '모네 화풍', desc: '부드러운 빛과 따뜻한 색감의 인상주의 명화' },
+      { name: '고흐 화풍', desc: '소용돌이치는 굵고 역동적인 유화 붓 터치' },
+      { name: '맑은 수채화', desc: '물감이 투명하게 번지듯 산뜻하고 촉촉한 그림' },
+      { name: '따뜻한 색연필화', desc: '종이 질감 위에 부드럽게 칠한 포근한 손그림' },
+      { name: '파스텔 크레용화', desc: '포슬포슬하고 몽글몽글한 질감의 화사한 그림' },
+      { name: '지브리풍 애니메이션', desc: '맑은 하늘과 감성적인 빛이 가득한 셀 애니메이션' },
+      { name: '3D 애니메이션 일러스트', desc: '입체적이고 생동감 넘치는 극장판 만화 영화 느낌' },
+      { name: '따뜻한 동화 일러스트', desc: '포근하고 아기자기한 어린이 그림책 삽화 스타일' },
+      { name: '아기자기 픽셀 아트', desc: '도트 그래픽으로 귀엽게 표현한 레트로 게임 풍경' }
+    ];
+    const MOODS = ['따뜻하고 포근한', '평화롭고 고요한', '웅장하고 멋진', '신나고 활기찬'];
+    const FORMATS = [
+      { name: '미술관 금색 액자', desc: '미술관 하얀 벽에 금색 액자로 걸린 그림' },
+      { name: '전통 족자', desc: '비단 테두리와 나무 축이 달린 한국 전통 족자 그림' },
+      { name: '가로 풍경화', desc: '가로로 넓게 펼쳐진 풍경화 한 장' },
+      { name: '아산 여행 포스터', desc: '아름다운 풍경이 돋보이는 여행 그림' }
+    ];
+
+    /* PPT 11쪽: 고치는 말 4가지 비법 */
+    const REFINE_TIPS = [
+      {
+        badge: '✓ 닮음 보완',
+        title: '안 닮았어요 → 생김새를 다시 알려 주기',
+        desc: 'AI가 다른 나라처럼 그렸다면 아산 명소의 핵심 특징이 크고 또렷하게 보이도록 부탁해요.',
+        prompt: '아산의 명소 특징이 화면 가운데에 크고 또렷하게 보이게 다시 그려 줘. 원래 화풍과 분위기는 그대로 지켜 줘.'
+      },
+      {
+        badge: '✓ 구도 단순화',
+        title: '너무 복잡해요 → 그릴 곳을 크게 강조하기',
+        desc: '배경에 물건이나 사람이 너무 많다면 주변을 단순하게 줄이고 주인공 장소를 크게 그려달라고 해요.',
+        prompt: '주변 배경은 단순하게 줄이고, 우리가 고른 아산 명소가 주인공처럼 크게 돋보이게 다시 그려 줘.'
+      },
+      {
+        badge: '✓ 계절 바꾸기',
+        title: '다른 계절도 보고 싶어요 → 계절만 바꾸기',
+        desc: '구도와 화풍이 마음에 든다면 같은 장소에서 계절만 눈 내리는 겨울이나 벚꽃 피는 봄으로 바꿔보세요.',
+        prompt: '같은 장소, 같은 구도와 화풍을 그대로 유지하면서 계절만 하얀 눈이 소복이 쌓인 겨울 풍경으로 바꿔서 그려 줘.'
+      },
+      {
+        badge: '✓ 화풍 바꾸기',
+        title: '다른 화풍도 보고 싶어요 → 화풍만 바꾸기',
+        desc: '장소 모습은 그대로 두고 그림 재료나 화가 스타일만 바꿔서 새로운 느낌의 작품을 만들어 보세요.',
+        prompt: '장소와 구도는 그대로 두고, 화풍만 한지 위에 그린 한국 전통 민화 느낌으로 바꿔서 그려 줘.'
+      }
+    ];
+
+    /* =========================================================================
+       3. 앱 상태 관리 (State)
+       ========================================================================= */
+    let state = {
+      activeTab: 'explore',
+      currentCategory: 'all',
+      activeExplorePlaceId: 'gokgyocheon',
+      selectedPlaceIds: ['gokgyocheon'],
+      checkedCheckpoints: {
+        gokgyocheon: [true, true, false]
+      },
+      season: '가을',
+      time: '노을 지는 저녁',
+      story: '가족이 함께 나들이하는 모습',
+      style: '모네 화풍',
+      mood: '따뜻하고 포근한',
+      format: '미술관 금색 액자',
+      padletUrl: 'https://padlet.com',
+      githubImgBase: '../assets/images/hanbok-girl'
+    };
+
+    const CHAR_FILES = {
+      clap: 'char-clap.png',
+      megaphone: 'char-megaphone.png',
+      idea: 'char-idea.png',
+      tablet: 'char-tablet.png',
+      frame: 'char-frame.png',
+      map: 'sticker-map.png',
+      palette: 'sticker-palette.png'
+    };
+
+    /* =========================================================================
+       4. 초기화 및 URL 파라미터(선생님 패들렛 링크) 처리
+       ========================================================================= */
+    window.onload = function () {
+      const urlParams = new URLSearchParams(window.location.search);
+      const paramPadlet = urlParams.get('padlet');
+      const savedPadlet = localStorage.getItem('asan_padlet_url');
+      if (paramPadlet) {
+        state.padletUrl = paramPadlet;
+        localStorage.setItem('asan_padlet_url', paramPadlet);
+      } else if (savedPadlet) {
+        state.padletUrl = savedPadlet;
+      }
+
+      const savedImgBase = localStorage.getItem('asan_github_img_base');
+      if (savedImgBase) {
+        state.githubImgBase = savedImgBase;
+      }
+      applyCharacterImages();
+
+      ASAN_PLACES.forEach(p => {
+        if (!state.checkedCheckpoints[p.id]) {
+          state.checkedCheckpoints[p.id] = [true, true, false];
+        }
+      });
+
+      renderMapPins();
+      renderPlaceButtons();
+      selectExplorePlace('gokgyocheon');
+      renderOrderOptions();
+      updateOrderPrompt();
+      renderRefineCards();
+      updatePlacard();
+    };
+
+    /* =========================================================================
+       5. 탭 전환 및 공통 유틸리티
+       ========================================================================= */
+    function switchTab(tabName) {
+      state.activeTab = tabName;
+      ['explore', 'order', 'refine', 'gallery'].forEach(t => {
+        const sec = document.getElementById(`section-${t}`);
+        const btn = document.getElementById(`tab-${t}`);
+        if (t === tabName) {
+          sec.classList.remove('hidden');
+          btn.classList.add('bg-asan-orange', 'text-white', 'shadow-sm');
+          btn.classList.remove('text-asan-muted');
+        } else {
+          sec.classList.add('hidden');
+          btn.classList.remove('bg-asan-orange', 'text-white', 'shadow-sm');
+          btn.classList.add('text-asan-muted');
+        }
+      });
+
+      if (tabName === 'order') {
+        renderOrderPlaceSelector();
+        renderOrderCheckpoints();
+        updateOrderPrompt();
+      } else if (tabName === 'gallery') {
+        updatePlacard();
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-message').textContent = msg;
+      toast.classList.remove('opacity-0');
+      toast.classList.add('opacity-100');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        toast.classList.remove('opacity-100');
+        toast.classList.add('opacity-0');
+      }, 2400);
+    }
+
+    function copyTextToClipboard(text, successMsg) {
+      const temp = document.createElement('textarea');
+      temp.value = text;
+      document.body.appendChild(temp);
+      temp.select();
+      try {
+        document.execCommand('copy');
+        showToast(successMsg || '클립보드에 복사되었습니다!');
+      } catch (e) {
+        showToast('복사에 실패했습니다. 직접 드래그해서 복사해 주세요.');
+      }
+      document.body.removeChild(temp);
+    }
+
+    /* =========================================================================
+       6. [STEP 1] 아산 지도 & 체크포인트 3가지 렌더링
+       ========================================================================= */
+    function filterCategory(cat) {
+      state.currentCategory = cat;
+      document.querySelectorAll('.cat-btn').forEach(btn => {
+        if (btn.dataset.cat === cat) {
+          btn.className = 'cat-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-asan-brown text-white transition whitespace-nowrap';
+        } else {
+          btn.className = 'cat-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-asan-bg text-asan-muted hover:text-asan-brown transition whitespace-nowrap';
+        }
+      });
+      renderMapPins();
+      renderPlaceButtons();
+    }
+
+    function getFilteredPlaces() {
+      const keyword = (document.getElementById('place-search')?.value || '').trim().toLowerCase();
+      return ASAN_PLACES.filter(p => {
+        const matchCat = state.currentCategory === 'all' || p.category === state.currentCategory;
+        const matchKey = !keyword ||
+          p.name.toLowerCase().includes(keyword) ||
+          p.summary.toLowerCase().includes(keyword) ||
+          p.checkpoints.some(c => c.toLowerCase().includes(keyword));
+        return matchCat && matchKey;
+      });
+    }
+
+    function renderMapPins() {
+      const layer = document.getElementById('map-pins-layer');
+      const filtered = getFilteredPlaces();
+      layer.innerHTML = '';
+
+      filtered.forEach(place => {
+        const isActive = place.id === state.activeExplorePlaceId;
+        const btn = document.createElement('button');
+        btn.style.left = `${place.x}%`;
+        btn.style.top = `${place.y}%`;
+        btn.onclick = () => selectExplorePlace(place.id);
+        btn.className = `absolute -translate-x-1/2 -translate-y-1/2 flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] sm:text-xs font-extrabold shadow-md border transition cursor-pointer whitespace-nowrap ${
+          isActive
+            ? 'bg-asan-orange text-white border-white scale-110 map-pin-active'
+            : 'bg-white/95 text-asan-brown border-asan-border hover:bg-amber-50 hover:scale-105 z-10'
+        }`;
+        btn.innerHTML = `
+          <span class="w-2 h-2 rounded-full ${isActive ? 'bg-white' : 'bg-asan-orange'}"></span>
+          <span>${place.name}</span>
+        `;
+        layer.appendChild(btn);
+      });
+    }
+
+    function renderPlaceButtons() {
+      const grid = document.getElementById('place-chip-grid');
+      const filtered = getFilteredPlaces();
+      grid.innerHTML = '';
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `<p class="col-span-full text-center text-xs text-asan-muted py-4">검색 결과가 없습니다. 다른 단어로 찾아보세요!</p>`;
+        return;
+      }
+
+      filtered.forEach(place => {
+        const isActive = place.id === state.activeExplorePlaceId;
+        const btn = document.createElement('button');
+        btn.onclick = () => selectExplorePlace(place.id);
+        btn.className = `px-3 py-2.5 rounded-xl text-xs font-bold text-left border transition truncate ${
+          isActive
+            ? 'bg-orange-50 border-asan-orange text-asan-orange shadow-xs'
+            : 'bg-asan-bg/60 border-asan-border text-asan-brown hover:bg-white'
+        }`;
+        btn.textContent = place.name;
+        grid.appendChild(btn);
+      });
+    }
+
+    function getPlaceSvgIllustration(type) {
+      const arts = {
+        ginkgo: `<svg viewBox="0 0 400 200" class="w-full h-full object-cover"><circle cx="320" cy="50" r="35" fill="#FDE047" opacity="0.6"/><path d="M0 160 Q200 130 400 165 L400 200 L0 200 Z" fill="#92400E" opacity="0.4"/><circle cx="70" cy="95" r="48" fill="#FACC15" opacity="0.85"/><circle cx="150" cy="85" r="55" fill="#F59E0B" opacity="0.85"/><circle cx="240" cy="90" r="50" fill="#EAB308" opacity="0.85"/><circle cx="330" cy="100" r="45" fill="#FBBF24" opacity="0.85"/></svg>`,
+        village: `<svg viewBox="0 0 400 200" class="w-full h-full object-cover"><path d="M0 110 Q120 60 250 100 T400 90 L400 200 L0 200 Z" fill="#78716C" opacity="0.4"/><path d="M60 135 Q120 95 180 135 Z" fill="#FDE68A"/><rect x="75" y="135" width="90" height="35" fill="#FEF3C7"/><path d="M210 130 Q275 88 340 130 Z" fill="#FCD34D"/><rect x="225" y="130" width="100" height="40" fill="#FEF3C7"/></svg>`,
+        lake: `<svg viewBox="0 0 400 200" class="w-full h-full object-cover"><circle cx="280" cy="55" r="28" fill="#FEF08A" opacity="0.8"/><path d="M0 100 Q100 70 200 95 T400 85 L400 130 L0 130 Z" fill="#0284C7" opacity="0.4"/><rect y="125" width="400" height="75" fill="#38BDF8" opacity="0.45"/><path d="M40 155 Q120 148 200 155 T360 155" stroke="#FFF" stroke-width="3" fill="none" opacity="0.5"/></svg>`,
+        santorini: `<svg viewBox="0 0 400 200" class="w-full h-full object-cover"><rect x="60" y="95" width="90" height="80" rx="6" fill="#FFFFFF" opacity="0.9"/><path d="M60 95 A45 35 0 0 1 150 95 Z" fill="#2563EB"/><rect x="180" y="80" width="110" height="95" rx="6" fill="#FFFFFF" opacity="0.95"/><path d="M180 80 A55 40 0 0 1 290 80 Z" fill="#1D4ED8"/></svg>`,
+        palace: `<svg viewBox="0 0 400 200" class="w-full h-full object-cover"><path d="M70 115 Q200 75 330 115 L310 125 L90 125 Z" fill="#1E293B"/><rect x="105" y="125" width="190" height="50" fill="#B91C1C" opacity="0.8"/><circle cx="65" cy="95" r="35" fill="#15803D" opacity="0.8"/><circle cx="335" cy="95" r="35" fill="#15803D" opacity="0.8"/></svg>`
+      };
+      return arts[type] || arts.lake;
+    }
+
+    function selectExplorePlace(placeId) {
+      state.activeExplorePlaceId = placeId;
+      const place = ASAN_PLACES.find(p => p.id === placeId);
+      if (!place) return;
+
+      const banner = document.getElementById('detail-banner');
+      banner.className = `relative h-52 sm:h-56 p-5 flex flex-col justify-end text-white transition-all duration-300 bg-gradient-to-br ${place.gradient}`;
+      document.getElementById('detail-svg-art').innerHTML = getPlaceSvgIllustration(place.artType);
+      document.getElementById('detail-category').textContent = place.category;
+      document.getElementById('detail-location').textContent = place.location;
+      document.getElementById('detail-title').textContent = place.name;
+      document.getElementById('detail-desc').textContent = place.summary;
+
+      const query = encodeURIComponent(`충남 아산 ${place.name}`);
+      document.getElementById('detail-naver-link').href = `https://search.naver.com/search.naver?query=${query}`;
+      document.getElementById('detail-google-link').href = `https://www.google.com/maps/search/${query}`;
+
+      const cpContainer = document.getElementById('detail-checkpoints');
+      cpContainer.innerHTML = '';
+      place.checkpoints.forEach((cp, idx) => {
+        const div = document.createElement('div');
+        div.className = 'flex items-start gap-2.5 p-3 rounded-2xl bg-asan-bg/80 border border-asan-border text-xs text-asan-brown leading-relaxed';
+        div.innerHTML = `
+          <span class="font-extrabold text-asan-orange shrink-0">${idx + 1}.</span>
+          <span>${cp}</span>
+        `;
+        cpContainer.appendChild(div);
+      });
+
+      renderMapPins();
+      renderPlaceButtons();
+    }
+
+    function startOrderWithCurrentPlace() {
+      state.selectedPlaceIds = [state.activeExplorePlaceId];
+      showToast(`'${ASAN_PLACES.find(p => p.id === state.activeExplorePlaceId).name}' 장소가 주문서에 담겼어요!`);
+      switchTab('order');
+    }
+
+    function addSecondPlaceFromExplore() {
+      const current = state.activeExplorePlaceId;
+      if (!state.selectedPlaceIds.includes(current)) {
+        if (state.selectedPlaceIds.length >= 2) {
+          state.selectedPlaceIds[1] = current;
+        } else {
+          state.selectedPlaceIds.push(current);
+        }
+      }
+      showToast(`현재 선택된 장소(${state.selectedPlaceIds.length}곳)로 주문서를 설계해요!`);
+      switchTab('order');
+    }
+
+    /* =========================================================================
+       7. [STEP 2] AI 작품 주문서 설계기 렌더링 & 실시간 조립
+       ========================================================================= */
+    function toggleSecretTip() {
+      const box = document.getElementById('secret-tip-box');
+      const btnText = document.getElementById('secret-tip-btn-text');
+      const isHidden = box.classList.contains('hidden');
+      if (isHidden) {
+        box.classList.remove('hidden');
+        btnText.textContent = '비법 접기';
+      } else {
+        box.classList.add('hidden');
+        btnText.textContent = '주문서 잘 쓰는 비법 보기';
+      }
+    }
+
+    function renderOrderOptions() {
+      renderOrderPlaceSelector();
+      renderOrderCheckpoints();
+
+      const seasonBox = document.getElementById('season-options');
+      seasonBox.innerHTML = SEASONS.map(s => `
+        <button onclick="setOption('season', '${s}')" class="opt-season py-2.5 px-2 rounded-xl text-xs font-bold border transition ${
+          state.season === s ? 'bg-asan-orange text-white border-asan-orange' : 'bg-asan-bg text-asan-brown border-asan-border hover:bg-white'
+        }">${s}</button>
+      `).join('');
+
+      const timeBox = document.getElementById('time-options');
+      timeBox.innerHTML = TIMES.map(t => `
+        <button onclick="setOption('time', '${t}')" class="opt-time py-2.5 px-2 rounded-xl text-xs font-bold border transition ${
+          state.time === t ? 'bg-asan-orange text-white border-asan-orange' : 'bg-asan-bg text-asan-brown border-asan-border hover:bg-white'
+        }">${t}</button>
+      `).join('');
+
+      const storyBox = document.getElementById('story-options');
+      storyBox.innerHTML = STORIES.map(st => `
+        <button onclick="setOption('story', '${st}')" class="opt-story p-2.5 rounded-xl text-xs font-bold text-left border transition ${
+          state.story === st ? 'bg-asan-orange text-white border-asan-orange' : 'bg-asan-bg text-asan-brown border-asan-border hover:bg-white'
+        }">${st}</button>
+      `).join('');
+
+      const styleBox = document.getElementById('style-options');
+      styleBox.innerHTML = STYLES.map(st => `
+        <button onclick="setOption('style', '${st.name}')" class="p-3 rounded-2xl text-left border transition ${
+          state.style === st.name ? 'bg-orange-50 border-asan-orange ring-1 ring-asan-orange' : 'bg-asan-bg border-asan-border hover:bg-white'
+        }">
+          <div class="text-xs font-extrabold ${state.style === st.name ? 'text-asan-orange' : 'text-asan-brown'}">${st.name}</div>
+          <div class="text-[11px] text-asan-muted mt-0.5 line-clamp-1">${st.desc}</div>
+        </button>
+      `).join('');
+
+      const moodBox = document.getElementById('mood-options');
+      moodBox.innerHTML = MOODS.map(m => `
+        <button onclick="setOption('mood', '${m}')" class="py-2.5 px-2 rounded-xl text-xs font-bold border transition ${
+          state.mood === m ? 'bg-asan-orange text-white border-asan-orange' : 'bg-asan-bg text-asan-brown border-asan-border hover:bg-white'
+        }">${m}</button>
+      `).join('');
+
+      const formatBox = document.getElementById('format-options');
+      formatBox.innerHTML = FORMATS.map(f => `
+        <button onclick="setOption('format', '${f.name}')" class="p-2.5 rounded-xl text-left border transition ${
+          state.format === f.name ? 'bg-orange-50 border-asan-orange ring-1 ring-asan-orange' : 'bg-asan-bg border-asan-border hover:bg-white'
+        }">
+          <div class="text-xs font-extrabold ${state.format === f.name ? 'text-asan-orange' : 'text-asan-brown'}">${f.name}</div>
+          <div class="text-[10px] text-asan-muted mt-0.5 line-clamp-1">${f.desc}</div>
+        </button>
+      `).join('');
+    }
+
+    function renderOrderPlaceSelector() {
+      const container = document.getElementById('order-place-selector');
+      document.getElementById('selected-places-count').textContent = `${state.selectedPlaceIds.length} / 2곳 선택됨`;
+
+      container.innerHTML = ASAN_PLACES.map(place => {
+        const isSelected = state.selectedPlaceIds.includes(place.id);
+        return `
+          <button onclick="toggleOrderPlace('${place.id}')" class="px-3 py-2 rounded-xl text-xs font-bold text-left border transition flex items-center justify-between gap-1 ${
+            isSelected
+              ? 'bg-asan-orange text-white border-asan-orange shadow-xs'
+              : 'bg-asan-bg text-asan-brown border-asan-border hover:bg-white'
+          }">
+            <span class="truncate">${place.name}</span>
+            ${isSelected ? '<i class="fa-solid fa-check text-[10px]"></i>' : ''}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function toggleOrderPlace(placeId) {
+      const idx = state.selectedPlaceIds.indexOf(placeId);
+      if (idx > -1) {
+        if (state.selectedPlaceIds.length === 1) {
+          showToast('최소 1곳은 선택해야 해요!');
+          return;
+        }
+        state.selectedPlaceIds.splice(idx, 1);
+      } else {
+        if (state.selectedPlaceIds.length >= 2) {
+          showToast('그릴 곳은 최대 2곳까지 고를 수 있어요!');
+          return;
+        }
+        state.selectedPlaceIds.push(placeId);
+      }
+      renderOrderPlaceSelector();
+      renderOrderCheckpoints();
+      updateOrderPrompt();
+    }
+
+    function renderOrderCheckpoints() {
+      const box = document.getElementById('order-checkpoint-toggles');
+      box.innerHTML = '';
+
+      state.selectedPlaceIds.forEach(pid => {
+        const place = ASAN_PLACES.find(p => p.id === pid);
+        if (!place) return;
+        const checks = state.checkedCheckpoints[pid] || [true, true, false];
+
+        place.checkpoints.forEach((cp, i) => {
+          const label = document.createElement('label');
+          label.className = 'flex items-start gap-2 text-xs text-asan-brown cursor-pointer bg-white p-2 rounded-xl border border-asan-border/70';
+          label.innerHTML = `
+            <input type="checkbox" ${checks[i] ? 'checked' : ''} onchange="toggleCheckpoint('${pid}', ${i})" class="mt-0.5 accent-asan-orange" />
+            <span><strong class="text-asan-orange">[${place.name}]</strong> ${cp}</span>
+          `;
+          box.appendChild(label);
+        });
+      });
+    }
+
+    function toggleCheckpoint(placeId, index) {
+      state.checkedCheckpoints[placeId][index] = !state.checkedCheckpoints[placeId][index];
+      updateOrderPrompt();
+    }
+
+    function setOption(key, val) {
+      state[key] = val;
+      renderOrderOptions();
+      updateOrderPrompt();
+    }
+
+    function updateOrderPrompt() {
+      const selectedPlaces = state.selectedPlaceIds.map(id => ASAN_PLACES.find(p => p.id === id)).filter(Boolean);
+      const placeNames = selectedPlaces.map(p => p.name).join('과 ');
+
+      let visualDetails = [];
+      selectedPlaces.forEach(p => {
+        visualDetails.push(`${p.name}(${p.visualDesc})`);
+        const checks = state.checkedCheckpoints[p.id] || [];
+        p.checkpoints.forEach((cp, idx) => {
+          if (checks[idx]) visualDetails.push(cp);
+        });
+      });
+
+      const customStory = document.getElementById('custom-story-input')?.value.trim();
+      const finalStory = customStory || state.story;
+      const styleObj = STYLES.find(s => s.name === state.style) || STYLES[0];
+      const formatObj = FORMATS.find(f => f.name === state.format) || FORMATS[0];
+
+      const promptText = `너는 우리 고장의 아름다움을 그리는 화가야. 아래 설계도대로 충청남도 아산시의 자랑거리를 담은 미술 작품을 그려 줘.
+
+[우리 고장] 충청남도 아산시
+[그릴 곳] ${placeNames}
+[생김새 설명] ${visualDetails.join(' / ')}
+[계절과 때] ${state.season}, ${state.time}
+[장면 이야기] ${finalStory}
+[화풍] ${styleObj.name} (${styleObj.desc})
+[분위기] ${state.mood} 분위기
+[그림 모양] ${formatObj.name} - ${formatObj.desc}
+[작품 제목] 그림에 어울리는 제목을 추천해 줘
+
+꼭 지켜 줘:
+1. 먼저 (아산 ${placeNames})의 실제 모습과 이미지 특징을 떠올려서, 보는 사람이 우리 고장 아산인 걸 알아볼 수 있게 그려 줘.
+2. 화풍의 붓 터치와 색 느낌을 그림 전체에 살려 줘.
+3. 그림 속에 글씨는 절대 넣지 마.
+4. 사람은 작게 그리고, 실제 사람의 얼굴이나 이미 있는 만화·게임 캐릭터, 상표를 따라 하지 마.
+5. 무섭거나 어두운 느낌 없이, 누구나 보고 싶어지는 아름다운 그림으로 그려 줘.`;
+
+      document.getElementById('generated-prompt').value = promptText;
+    }
+
+    function copyPrompt() {
+      const text = document.getElementById('generated-prompt').value;
+      copyTextToClipboard(text, '작품 주문서가 복사되었어요! 제미나이에 붙여넣으세요.');
+    }
+
+    /* =========================================================================
+       8. [STEP 3] 고치는 말 렌더링 & 복사
+       ========================================================================= */
+    function renderRefineCards() {
+      const grid = document.getElementById('refine-cards-grid');
+      grid.innerHTML = REFINE_TIPS.map((tip, idx) => `
+        <div class="bg-asan-bg/80 rounded-2xl border border-asan-border p-4 flex flex-col justify-between gap-3">
+          <div class="space-y-1.5">
+            <span class="inline-block text-[11px] font-extrabold text-asan-green bg-emerald-100/80 px-2.5 py-0.5 rounded-full">${tip.badge}</span>
+            <h4 class="font-extrabold text-sm text-asan-brown">${tip.title}</h4>
+            <p class="text-xs text-asan-muted leading-relaxed">${tip.desc}</p>
+            <div class="p-3 rounded-xl bg-white border border-asan-border text-xs font-semibold text-asan-brown mt-2">
+              “${tip.prompt}”
+            </div>
+          </div>
+          <button onclick="copyRefinePreset(${idx})"
+                  class="w-full py-2.5 px-3 rounded-xl bg-white hover:bg-asan-orange hover:text-white border border-asan-border text-asan-brown font-bold text-xs transition flex items-center justify-center gap-1.5 shadow-2xs">
+            <i class="fa-solid fa-copy"></i> 이 고치는 말 복사하기
+          </button>
+        </div>
+      `).join('');
+    }
+
+    function copyRefinePreset(idx) {
+      copyTextToClipboard(REFINE_TIPS[idx].prompt, '고치는 말이 복사되었어요! 제미나이 대화창에 이어서 보내세요.');
+    }
+
+    function copyCustomRefine() {
+      const val = document.getElementById('custom-refine-input').value.trim();
+      if (!val) {
+        showToast('고칠 내용을 먼저 입력해 주세요!');
+        return;
+      }
+      copyTextToClipboard(`${val} 원래 화풍과 분위기는 그대로 유지해 줘.`, '나만의 고치는 말이 복사되었어요!');
+    }
+
+    /* =========================================================================
+       9. [STEP 4] 작품 설명판 생성 & 패들렛 연결
+       ========================================================================= */
+    function updatePlacard() {
+      const title = document.getElementById('art-title-input')?.value.trim() || '(작품 제목을 입력해 주세요)';
+      const author = document.getElementById('art-author-input')?.value.trim() || '(학교 · 이름을 입력해 주세요)';
+      const pride = document.getElementById('art-pride-input')?.value.trim() || '우리 고장 아산의 아름다운 명소를 AI 화가와 함께 그렸습니다.';
+      const fiction = document.getElementById('art-fiction-input')?.value.trim() || '배경의 구름과 작은 사람들은 AI가 상상해서 표현한 부분입니다.';
+
+      const selectedPlaces = state.selectedPlaceIds.map(id => ASAN_PLACES.find(p => p.id === id)?.name).filter(Boolean).join(', ');
+
+      const placardText = `작품 제목: ${title}
+작가: ${author}
+우리 고장: 충청남도 아산시
+그린 곳: ${selectedPlaces}
+계절과 때: ${state.season}, ${state.time}
+화풍: ${state.style}
+작품 설명: ${pride}
+사실과 상상 구분: ${fiction}
+※ 이 작품은 생성형 AI(제미나이)를 활용하여 제작한 우리 고장 미술관 작품입니다.`;
+
+      document.getElementById('generated-placard').value = placardText;
+    }
+
+    function copyPlacard() {
+      const text = document.getElementById('generated-placard').value;
+      copyTextToClipboard(text, '작품 설명판이 복사되었어요! 패들렛에 붙여넣으세요.');
+    }
+
+    /* =========================================================================
+       10. 선생님 설정 모달 & 패들렛 · 깃허브 이미지 연결
+       ========================================================================= */
+    function applyCharacterImages() {
+      const base = (state.githubImgBase || '../assets/images/hanbok-girl').replace(/\/+$/, '');
+      document.querySelectorAll('img[data-char]').forEach(img => {
+        const key = img.dataset.char;
+        if (CHAR_FILES[key]) {
+          img.style.display = 'block';
+          if (img.nextElementSibling) img.nextElementSibling.style.display = 'none';
+          img.src = `${base}/${CHAR_FILES[key]}`;
+        }
+      });
+    }
+
+    function toggleTeacherModal() {
+      const modal = document.getElementById('teacher-modal');
+      document.getElementById('padlet-url-input').value = state.padletUrl;
+      document.getElementById('github-img-base-input').value = state.githubImgBase;
+      modal.classList.toggle('hidden');
+    }
+
+    function saveTeacherSettings() {
+      const padletVal = document.getElementById('padlet-url-input').value.trim();
+      const imgBaseVal = document.getElementById('github-img-base-input').value.trim() || '../assets/images/hanbok-girl';
+
+      if (padletVal) {
+        state.padletUrl = padletVal;
+        localStorage.setItem('asan_padlet_url', padletVal);
+      }
+      state.githubImgBase = imgBaseVal;
+      localStorage.setItem('asan_github_img_base', imgBaseVal);
+      applyCharacterImages();
+
+      showToast('패들렛 및 깃허브 캐릭터 이미지 설정이 저장되었습니다!');
+      toggleTeacherModal();
+    }
+
+    function openPadlet() {
+      window.open(state.padletUrl || 'https://padlet.com', '_blank', 'noopener,noreferrer');
+    }
+  </script>
+</body>
+</html>
