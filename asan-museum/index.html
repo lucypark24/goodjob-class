@@ -1037,8 +1037,10 @@
       }
 
       const savedImgBase = localStorage.getItem('asan_github_img_base');
-      if (savedImgBase && savedImgBase.startsWith('http')) {
+      if (savedImgBase && savedImgBase.startsWith('https://raw.githubusercontent.com')) {
         state.githubImgBase = savedImgBase;
+      } else {
+        localStorage.removeItem('asan_github_img_base');
       }
       applyCharacterImages();
 
@@ -1504,19 +1506,6 @@
     /* =========================================================================
        10. 선생님 설정 모달 & 패들렛 · 깃허브 이미지 연결
        ========================================================================= */
-    // ./ 경로에서 이미지를 못 찾으면 ../ 경로도 자동으로 한 번 더 시도하고, 최종 실패 시 SVG로 전환합니다.
-    function handleCharImgError(imgEl) {
-      const key = imgEl.dataset.char;
-      const fileName = CHAR_FILES[key];
-      if (!fileName) {
-        imgEl.style.display = 'none';
-        if (imgEl.nextElementSibling) imgEl.nextElementSibling.style.display = 'block';
-        return;
-      }
-      if (!imgEl.dataset.retriedParent) {
-        imgEl.dataset.retriedParent = '1';
-        imgEl.src = `../assets/images/hanbok-girl/${encodeURIComponent(fileName)}`;
-      } else {
     // 깃허브 직통 경로에서 이미지를 찾지 못할 경우 기본 SVG 캐릭터로 안전하게 전환합니다.
     function handleCharImgError(imgEl) {
       imgEl.style.display = 'none';
